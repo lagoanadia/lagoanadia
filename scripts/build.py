@@ -5,6 +5,7 @@ The contribution graph is read from your public GitHub calendar (no token needed
 """
 import json
 import os
+import re
 import pathlib
 import urllib.request
 from xml.sax.saxutils import escape
@@ -58,20 +59,28 @@ def write(name, content):
 def hero():
     code = [
         ("c", "// who I am"),
-        ("", "<k>let</k> human = [<s>'ES' 'GL' 'EN' 'DE' 'FR' 'SV'</s>]"),
-        ("", "<k>let</k> machine = [<s>'TS' 'JS' 'Java' 'SQL' 'Python'</s>]"),
-        ("", "<k>let</k> currently = <s>'DAM student'</s>"),
+        ("", "<k>function</k> <n>nadia</n> ( )"),
+        ("", "<k>let</k> <n>humanLanguages</n> [ ]="),
+        ("", "<s>'Spanish' 'German' 'English'</s>"),
+        ("", "<s>'Galician' 'French'</s>"),
+        ("", "<k>let</k> <n>machineLanguages</n> [ ]="),
+        ("", "<s>'TypeScript' 'JavaScript' 'HTML' 'CSS'</s>"),
+        ("", "<s>'Python' 'Java' 'SQL'</s>"),
+        ("", "<y>currently</y> <s>'DAM student'</s>"),
+        ("c", "// core belief"),
+        ("", "<k>function</k> <n>translateWorld</n> ( )"),
+        ("", "<k>return</k> <n>world</n> <y>understand adapt build</y>"),
         ("c", "// always running"),
-        ("", "translate(nadia, currentWorld)"),
+        ("", "<y>translate</y> <n>nadia</n> <y>currentWorld</y>"),
     ]
-    cx, cy, cw = 434, 300, 430
+    cx, cy, cw = 434, 96, 430
     lines, clips = [], []
     t = 1.2  # seconds into the 14s loop when typing starts
-    loop = 14
+    loop = 18
     for i, (kind, src) in enumerate(code):
-        plain = src.replace("<k>", "").replace("</k>", "").replace("<s>", "").replace("</s>", "")
-        tsp = (escape(src).replace("&lt;k&gt;", '<tspan class="k">').replace("&lt;/k&gt;", "</tspan>")
-               .replace("&lt;s&gt;", '<tspan class="s">').replace("&lt;/s&gt;", "</tspan>"))
+        plain = re.sub(r"</?[knsy]>", "", src)
+        tsp = re.sub(r"&lt;([knsy])&gt;", r'<tspan class="\1">', escape(src))
+        tsp = re.sub(r"&lt;/[knsy]&gt;", "</tspan>", tsp)
         width = len(plain) * 7.9 + 8
         dur = max(len(plain) * 0.035, 0.3)
         k0, k1 = t / loop, (t + dur) / loop
@@ -82,7 +91,7 @@ def hero():
         cls = ' class="mono cm"' if kind == "c" else ' class="mono"'
         lines.append(f'<text x="{cx+22}" y="{cy+58+i*24}" font-size="13"{cls} clip-path="url(#c{i})">{tsp}</text>')
         t += dur + 0.25
-    end_x = cx + 22 + len(code[-1][1]) * 7.9 + 2
+    end_x = cx + 22 + len(re.sub(r"</?[knsy]>", "", code[-1][1])) * 7.9 + 2
     end_y = cy + 58 + (len(code) - 1) * 24 - 12
     cursor_on = t / loop
     body = f"""
@@ -105,18 +114,18 @@ def hero():
   <text y="66" font-size="23" font-style="italic" font-family="{SERIF}" fill="#aeaeb2">Code is just the newest one.</text>
 </g></g>
 <g class="rise" style="animation-delay:.6s">
-  <rect x="{cx}" y="{cy}" width="{cw}" height="210" rx="20" fill="{CARD}"/>
-  <circle cx="{cx+22}" cy="{cy+20}" r="5" fill="#3a3a3c"/><circle cx="{cx+38}" cy="{cy+20}" r="5" fill="#3a3a3c"/><circle cx="{cx+54}" cy="{cy+20}" r="5" fill="#3a3a3c"/>
+  <rect x="{cx}" y="{cy}" width="{cw}" height="{52+len(code)*24}" rx="20" fill="#111113" stroke="#2c2c2e"/>
+  <circle cx="{cx+22}" cy="{cy+20}" r="5" fill="#9b5f55"/><circle cx="{cx+38}" cy="{cy+20}" r="5" fill="#a58a55"/><circle cx="{cx+54}" cy="{cy+20}" r="5" fill="#5f8a5f"/>
   <text x="{cx+cw-18}" y="{cy+24}" text-anchor="end" font-size="12" class="mono" fill="{DIM}">nadia.js</text>
   <line x1="{cx}" x2="{cx+cw}" y1="{cy+40}" y2="{cy+40}" stroke="{TILE}"/>
   {''.join(lines)}
   <rect x="{end_x:.0f}" y="{end_y}" width="8" height="16" fill="#ff453a" opacity="0">
     <animate attributeName="opacity" dur="{loop}s" repeatCount="indefinite" keyTimes="0;{cursor_on:.3f};1" values="0;1;1" calcMode="discrete"/>
   </rect>
-  <rect x="{end_x:.0f}" y="{end_y}" width="8" height="16" fill="{CARD}" class="blink"/>
+  <rect x="{end_x:.0f}" y="{end_y}" width="8" height="16" fill="#111113" class="blink"/>
 </g>
 """
-    css = f".k{{fill:#fff;font-weight:700}}.s{{fill:#aeaeb2}}.cm{{fill:{DIM}}}.blink{{animation:blink 1s steps(1) infinite}}@keyframes blink{{50%{{opacity:0}}}}"
+    css = f".k{{fill:#d8a27a}}.n{{fill:#fff;font-weight:700}}.s{{fill:#9fc4e8}}.y{{fill:#e3c78c}}.cm{{fill:{DIM}}}.blink{{animation:blink 1s steps(1) infinite}}@keyframes blink{{50%{{opacity:0}}}}"
     write("hero.svg", svg(540, body, css))
 
 
