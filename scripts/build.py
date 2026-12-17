@@ -224,6 +224,7 @@ def contributions():
 # ---------------------------------------------------------------- languages I speak
 def spoken():
     langs = [("ES", "Español"), ("GL", "Galego"), ("EN", "English"), ("DE", "Deutsch"), ("FR", "Français"), ("SV", "Svenska")]
+    levels = {"FR": "B2", "SV": "A1"}
     h = 190
     pad, gap = 32, 12
     tw = (W - 2 * pad - gap * (len(langs) - 1)) / len(langs)
@@ -233,7 +234,10 @@ def spoken():
         out.append(f'<g class="rise" style="animation-delay:{0.1+i*0.08:.2f}s">'
                    f'<rect x="{x:.1f}" y="66" width="{tw:.1f}" height="96" rx="18" fill="{TILE}"/>'
                    f'<text x="{x+18:.1f}" y="112" font-size="30" font-weight="700">{code}</text>'
-                   f'<text x="{x+18:.1f}" y="140" font-size="14" class="m">{name}</text></g>')
+                   f'<text x="{x+18:.1f}" y="140" font-size="14" class="m">{name}</text>'
+                   + (f'<rect x="{x+tw-50:.1f}" y="80" width="36" height="22" rx="11" fill="#3a3a3c"/>'
+                      f'<text x="{x+tw-32:.1f}" y="95" font-size="12" font-weight="600" text-anchor="middle">{levels[code]}</text>'
+                      if code in levels else '') + '</g>')
     write("spoken.svg", svg(h, "".join(out)))
 
 
